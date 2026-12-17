@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Математические основы криптологии · Вариант 1</title>
+  <meta name="description" content="Интерактивный калькулятор и просмотр отчёта по 17 заданиям курса «Математические основы криптологии».">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#workbench">Перейти к проверке</a>
+
+  <header class="nav-wrap">
+    <nav class="nav-bar" aria-label="Основная навигация">
+      <div class="nav-left">
+        <a class="nav-brand" href="#top">
+          <svg width="20" height="20" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect width="64" height="64" rx="16" fill="currentColor"/>
+            <path d="M18 44V20h5.5l8.5 14.2L40.5 20H46v24h-5V28.4L33.8 40h-3.6L23 28.4V44h-5z" fill="var(--bg)"/>
+          </svg>
+          <span>МОК · Вариант 1</span>
+        </a>
+        <span class="nav-meta mono">НГТУ им. Р.Е. Алексеева · Кафедра ИСУ · 09.04.02</span>
+      </div>
+
+      <div class="nav-right">
+        <div class="review-status-pill mono" id="globalStatusPill" data-state="unsent">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="globalStatusText">Ответ не отправлен · 0/17</span>
+        </div>
+        <button class="btn-submit-top" id="openSubmitBtn" type="button">Отправить проверку</button>
+        <a class="nav-link" href="report-pages/portfolio.pdf" target="_blank" rel="noopener">PDF</a>
+        <a class="nav-link" href="https://github.com/Upgradeclamound/cryptology-lab" target="_blank" rel="noopener">GitHub</a>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Переключить тему">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"></path>
+          </svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="workbench-section" id="workbench" aria-label="Проверка заданий и калькулятор">
+      <div class="container">
+        <!-- Полоса быстрого переключения 1..17 + стрелки + прогресс -->
+        <div class="task-strip" aria-label="Навигация по заданиям">
+          <button type="button" class="strip-nav-btn" id="prevTaskBtn" aria-label="Предыдущее задание">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div class="task-pills" id="taskPills" role="tablist"></div>
+          <button type="button" class="strip-nav-btn" id="nextTaskBtn" aria-label="Следующее задание">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <!-- Адаптивный переключатель вида для узких и квадратных экранов (1:1, 4:3) -->
+        <div class="pane-switcher" id="paneSwitcher" role="tablist" aria-label="Переключение области просмотра">
+          <button type="button" class="pane-switch-btn active" data-pane="calc">Калькулятор и проверка</button>
+          <button type="button" class="pane-switch-btn" data-pane="report">Страницы отчёта</button>
+        </div>
+
+        <!-- Двухколоночная рабочая область: слева калькулятор + оценка, справа страницы отчёта -->
+        <div class="split-grid" id="splitGrid" data-mobile-pane="calc">
+          <article class="workspace" id="workspace" aria-live="polite"></article>
+
+          <aside class="report-pane" id="reportPane" aria-label="Страницы отчёта по заданию">
+            <div class="report-head">
+              <div>
+                <div class="ws-tag mono" id="reportTag">ОТЧЁТ · ЗАДАНИЕ 01</div>
+                <div class="report-sub" id="reportPageInfo">Страница 1 из 2</div>
+              </div>
+              <div class="report-controls">
+                <button type="button" class="icon-btn-sm" id="repZoomOut" aria-label="Уменьшить масштаб">−</button>
+                <span class="zoom-lbl mono" id="repZoomLbl">100%</span>
+                <button type="button" class="icon-btn-sm" id="repZoomIn" aria-label="Увеличить масштаб">+</button>
+                <button type="button" class="icon-btn-sm" id="repPrevPage" aria-label="Предыдущая страница">←</button>
+                <button type="button" class="icon-btn-sm" id="repNextPage" aria-label="Следующая страница">→</button>
+              </div>
+            </div>
+            <div class="report-progress" id="reportProgress" hidden>
+              <div class="report-progress-meta mono">
+                <span id="reportProgressLabel">Загрузка страницы отчёта...</span>
+                <span id="reportProgressPct">0%</span>
+              </div>
+              <div class="report-progress-track">
+                <div class="report-progress-fill" id="reportProgressFill" style="width:0%"></div>
+              </div>
+            </div>
+            <div class="report-viewport" id="reportViewport"></div>
+          </aside>
+        </div>
+
+        <!-- Явный финальный блок отправки проверки (всегда заметен после прохождения заданий) -->
+        <section class="submit-banner" id="submitBanner" data-state="unsent" aria-label="Отправка результатов проверки">
+          <div class="submit-banner-info">
+            <div class="submit-banner-badge mono" id="bannerBadge">ОТВЕТ ЕЩЁ НЕ ОТПРАВЛЕН</div>
+            <h3 class="submit-banner-title" id="bannerTitle">Проверено 0 из 17 заданий</h3>
+            <p class="submit-banner-sub" id="bannerSub">Отмечайте задания галочкой или крестиком, добавляйте замечания при необходимости и нажмите кнопку отправки, когда проверка будет завершена.</p>
+          </div>
+          <div class="submit-banner-actions">
+            <button type="button" class="btn-copy-main" id="bannerCopyBtn">Скопировать ответ</button>
+            <button type="button" class="btn-submit-main" id="bannerSubmitBtn">Отправить результаты проверки</button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- Модальное окно подтверждения и отправки проверки -->
+  <div class="modal-backdrop" id="submitModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalTitle">Отправка результатов проверки</h3>
+        <button type="button" class="icon-btn-sm" id="closeModalBtn" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="summary-counters mono" id="modalCounters"></div>
+        <div class="field" style="margin-bottom:12px;">
+          <label for="reviewerName">ФИО преподавателя (необязательно)</label>
+          <input id="reviewerName" type="text" placeholder="Например: И. И. Иванов">
+        </div>
+        <div class="field" style="margin-bottom:16px;">
+          <label for="generalNote">Общий комментарий по портфолио (необязательно)</label>
+          <textarea id="generalNote" rows="3" placeholder="Общее замечание или рекомендация..."></textarea>
+        </div>
+        <div class="summary-preview mono" id="modalSummaryList"></div>
+        <div id="submitFeedback"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-ghost" id="copySummaryBtn">Скопировать ответ</button>
+        <button type="button" class="btn-run" id="confirmSendBtn">Подтвердить и отправить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно полноэкранного увеличения страницы отчёта с лупой -->
+  <div class="modal-backdrop" id="lightboxModal" aria-hidden="true">
+    <div class="lightbox-shell" role="dialog" aria-modal="true" aria-label="Увеличенный просмотр страницы отчёта">
+      <div class="lightbox-bar">
+        <div class="lightbox-title mono" id="lbTitle">Отчёт · Страница 1</div>
+        <div class="lightbox-tools">
+          <button type="button" class="lb-btn" id="lbPrevPage" aria-label="Предыдущая страница">←</button>
+          <button type="button" class="lb-btn" id="lbNextPage" aria-label="Следующая страница">→</button>
+          <span class="lb-sep" aria-hidden="true"></span>
+          <button type="button" class="lb-btn" id="lbZoomOut" aria-label="Уменьшить масштаб">−</button>
+          <span class="lb-zoom-lbl mono" id="lbZoomLbl">100%</span>
+          <button type="button" class="lb-btn" id="lbZoomIn" aria-label="Увеличить масштаб">+</button>
+          <button type="button" class="lb-btn" id="lbZoomReset" aria-label="Сбросить масштаб">100%</button>
+          <button type="button" class="lightbox-close" id="closeLightboxBtn" aria-label="Закрыть просмотр">✕ Закрыть</button>
+        </div>
+      </div>
+      <div class="lightbox-progress" id="lbProgress" hidden>
+        <div class="report-progress-track">
+          <div class="report-progress-fill" id="lbProgressFill" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightboxStage">
+        <img id="lightboxImg" src="" alt="Страница отчёта">
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>Портфолио по дисциплине «Математические основы криптологии» · Вариант 1 · 2026</div>
+      <div class="footer-links">
+        <a href="report-pages/portfolio.pdf" target="_blank" rel="noopener">Скачать полный PDF</a>
+        <a href="reviews.html">Журнал проверок</a>
+        <a href="https://github.com/Upgradeclamound/cryptology-lab" target="_blank" rel="noopener">GitHub и Python</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="firebase-config.js"></script>
+  <script src="math-engine.js"></script>
+  <script src="tasks-data.js"></script>
+  <script src="report-pages.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

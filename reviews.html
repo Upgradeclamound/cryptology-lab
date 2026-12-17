@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Журнал проверок · МОК Вариант 1</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;600&family=Geist:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav-wrap">
+    <nav class="nav-bar">
+      <div class="nav-left">
+        <a class="nav-brand" href="./">← Вернуться к калькулятору</a>
+      </div>
+      <div class="nav-right">
+        <span class="nav-meta mono" style="border:none;padding:0;">Журнал отправленных проверок</span>
+      </div>
+    </nav>
+  </header>
+
+  <main class="workbench-section">
+    <div class="container" style="max-width:960px;">
+      <div class="workspace">
+        <div class="ws-head">
+          <div class="ws-top-row">
+            <div class="ws-tag mono">FIREBASE REALTIME DATABASE</div>
+            <button type="button" class="btn-run" id="refreshBtn">Обновить список</button>
+          </div>
+          <h1 class="ws-title">Отправленные отзывы и замечания преподавателя</h1>
+        </div>
+        <div id="reviewsList">Загрузка...</div>
+      </div>
+    </div>
+  </main>
+
+  <script src="firebase-config.js"></script>
+  <script src="tasks-data.js"></script>
+  <script>
+    (function () {
+      const listEl = document.getElementById("reviewsList");
+      const titleMap = new Map(window.CRYPTO_TASKS_DATA.map(t => [String(t.id), t.title]));
+      const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+      async function loadReviews() {
+        const cfg = window.REVIEW_BACKEND || {};
+        const dbUrl = (cfg.firebaseDatabaseUrl || "").replace(/\/+$/, "");
+        const col = cfg.collectionPath || "mok_reviews_v1";
+        if (!dbUrl) {
+          listEl.innerHTML = `<div class="error-box">База Firebase ещё не подключена. Укажите URL базы данных в файле <code>firebase-config.js</code>.</div>`;
+          return;
+        }
+        listEl.innerHTML = "Загрузка из Firebase...";
+        try {
+          const res = await fetch(`${dbUrl}/${col}.json`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (!data) {
+            listEl.innerHTML = `<div class="result-card">Пока нет отправленных проверок.</div>`;
+            return;
+          }
+          const entries = Object.entries(data).sort((a, b) => (b[1].submittedAt || "").localeCompare(a[1].submittedAt || ""));
+          listEl.innerHTML = entries.map(([id, item]) => {
+            const dt = item.submittedAt ? new Date(item.submittedAt).toLocaleString("ru-RU") : "—";
+            const st = item.stats || { ok: 0, fail: 0, total: 0 };
+            const rows = Object.entries(item.tasks || {})
+              .filter(([, info]) => info && typeof info === "object")
+              .map(([key, info]) => {
+                const n = Number(info.id || String(key).replace(/\D+/g, ""));
+                return { n, info };
+              })
+              .filter(x => Number.isFinite(x.n) && x.n > 0)
+              .sort((a, b) => a.n - b.n)
+              .map(({ n, info }) => {
+                const mark = info.status === "ok" ? "✓" : info.status === "fail" ? "✕" : "•";
+                const note = info.comment ? ` — ${esc(info.comment)}` : "";
+                return `${mark} ${String(n).padStart(2, "0")}. ${esc(titleMap.get(String(n)) || "")}${note}`;
+              }).join("\n");
+            return `
+              <div class="result-card" style="margin-bottom:14px;">
+                <div class="ws-top-row">
+                  <strong>${esc(item.reviewerName || "Преподаватель")}</strong>
+                  <span class="ws-tag mono">${esc(dt)} · ✓ ${st.ok} / ✕ ${st.fail}</span>
+                </div>
+                ${item.generalNote ? `<p class="theory-p">${esc(item.generalNote)}</p>` : ""}
+                <pre class="result-pre mono">${rows || "Отметок нет"}</pre>
+              </div>
+            `;
+          }).join("");
+        } catch (err) {
+          listEl.innerHTML = `<div class="error-box">Ошибка загрузки: ${esc(err.message)}</div>`;
+        }
+      }
+
+      document.getElementById("refreshBtn").addEventListener("click", loadReviews);
+      loadReviews();
+    })();
+  </script>
+</body>
+</html>
